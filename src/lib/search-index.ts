@@ -95,6 +95,9 @@ export function foldScripts(input: string): string {
  *
  *  - **Latim e grego politônico.** NFD separa a marca combinante da letra, e
  *    U+0300–U+036F remove a marca. `Coração` → `coracao`, `ἀγάπη` → `αγαπη`.
+ *  - **Kana e hangul.** O NFD também separa o ゛/゜ do kana (ブ → フ + U+3099)
+ *    e quebra a sílaba coreana em jamo; o NFC no fim recompõe, porque o
+ *    índice guarda os caracteres compostos.
  *  - **Sigma final.** Em grego, `ς` só aparece em fim de palavra e `σ` no
  *    resto — a mesma letra. Sem unificar, quem digita `ουτωσ` não acha `ουτως`.
  */
@@ -102,6 +105,7 @@ export function normalizeText(input: string): string {
   return foldScripts(input)
     .normalize('NFD')
     .replace(/[\u0300-\u036F]/g, '') // marcas combinantes
+    .normalize('NFC')
     .replace(/ς/g, 'σ') // sigma final → sigma
     .toLowerCase();
 }
