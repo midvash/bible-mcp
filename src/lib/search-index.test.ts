@@ -99,6 +99,18 @@ describe('trigramMatch', () => {
   it('returns null when every term is too short', () => {
     expect(trigramMatch(parseQuery('de o a')!)).toBeNull();
   });
+
+  it('keeps an exact phrase in Japanese or Chinese as one substring', () => {
+    // Sem espaço entre palavras, o unicode61 indexa o trecho inteiro entre
+    // pontuações como um termo só: a frase exata nunca casava por termos.
+    expect(trigramMatch(parseQuery('"十人のおとめ"')!)).toBe('"十人のおとめ"');
+    expect(trigramMatch(parseQuery('"起初神创造天地"')!)).toBe('"起初神创造天地"');
+  });
+
+  it('does not loosen an exact phrase in a spaced script', () => {
+    expect(trigramMatch(parseQuery('"no princípio"')!)).toBeNull();
+    expect(trigramMatch(parseQuery('"ressurreicao"')!)).toBeNull();
+  });
 });
 
 describe('indexLocaleForLanguage', () => {

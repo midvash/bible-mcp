@@ -153,11 +153,24 @@ export function parseQuery(raw: string): ParsedQuery | null {
   };
 }
 
+const UNSPACED_SCRIPT_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
 /**
  * Expressão para o índice de trigrama. O tokenizer exige pelo menos 3
  * caracteres por termo; termos menores são descartados.
+ *
+ * Frase exata só vem pra cá em japonês e chinês: sem espaço entre palavras,
+ * o unicode61 indexa o trecho inteiro entre pontuações como um termo só, e a
+ * frase nunca casa por termos. Ali o trigrama da frase inteira continua
+ * literal; em escrita com espaço, viraria pedaço de palavra.
  */
 export function trigramMatch(parsed: ParsedQuery): string | null {
+  if (parsed.phrase) {
+    const [phrase] = parsed.tokens;
+    const unspaced =
+      parsed.tokens.length === 1 && phrase.length >= 3 && UNSPACED_SCRIPT_RE.test(phrase);
+    return unspaced ? `"${phrase.replace(/"/g, '""')}"` : null;
+  }
   const usable = parsed.tokens.filter((t) => t.length >= 3);
   if (usable.length === 0) return null;
   return usable.map((t) => `"${t.replace(/"/g, '""')}"`).join(' AND ');
@@ -267,10 +280,8 @@ export async function searchIndex(
     return { hits: byTerms, strategy: 'terms' };
   }
 
-  // Nada por termos — tenta substring/prefixo. Frase exata não faz fallback:
-  // o usuário pediu literalidade.
-  if (parsed.phrase) return { hits: [], strategy: 'terms' };
-
+  // Nada por termos — tenta substring/prefixo (frase exata, só onde continua
+  // literal: ver trigramMatch).
   const tri = trigramMatch(parsed);
   if (!tri) return { hits: [], strategy: 'terms' };
 
