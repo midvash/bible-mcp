@@ -38,6 +38,18 @@ describe('normalizeText', () => {
   it('strips polytonic Greek diacritics', () => {
     expect(normalizeText('ἀγάπη')).toBe('αγαπη');
   });
+
+  it('keeps Japanese kana with dakuten composed', () => {
+    // O índice guarda ブ e ゴ compostos. Sem recompor, a query virava
+    // フ + U+3099 e nenhuma busca com ゛ ou ゜ achava nada.
+    expect(normalizeText('アブラハムの子')).toBe('アブラハムの子');
+    expect(normalizeText('ゴルゴダ')).toBe('ゴルゴダ');
+    expect(normalizeText('パン')).toBe('パン');
+  });
+
+  it('keeps Korean syllables composed', () => {
+    expect(normalizeText('하나님')).toBe('하나님');
+  });
 });
 
 describe('parseQuery', () => {
