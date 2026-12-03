@@ -38,6 +38,8 @@ import type { ToolResult } from '../mcp/types';
  * v15 → v16: reader_url com a âncora #v= e o intervalo inteiro.
  * v16 → v17: reader_url no endereço canônico do idioma da versão.
  * v17 → v18: título de cada trecho leva o link do leitor.
+ * v19 → v20: busca japonesa com dakuten (e coreana no trigrama) volta a
+ *          achar; o vazio cacheado sumiria só em 24h.
  */
 const CACHE_VERSION = 'v20';
 
