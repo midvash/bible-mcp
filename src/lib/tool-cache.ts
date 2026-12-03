@@ -40,8 +40,9 @@ import type { ToolResult } from '../mcp/types';
  * v17 → v18: título de cada trecho leva o link do leitor.
  * v19 → v20: busca japonesa com dakuten (e coreana no trigrama) volta a
  *          achar; o vazio cacheado sumiria só em 24h.
+ * v20 → v21: frase exata em japonês e chinês cai no trigrama (antes vazia).
  */
-const CACHE_VERSION = 'v20';
+const CACHE_VERSION = 'v21';
 
 /** Um dia. O texto bíblico não muda; o teto existe só para limitar staleness. */
 const CACHE_TTL_SECONDS = 86400;
