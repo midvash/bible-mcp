@@ -127,6 +127,13 @@ service binding to the `BibleTools` entrypoint ([`src/entrypoint.ts`](src/entryp
 `listTools()` and `callTool(name, args)`. That path has no public route, so it
 skips the per-IP limit; the calling worker meters its own users.
 
+That path (used by Midvash Connect, the Pro plan's MCP) also reads the licensed
+versions Midvash offers on its site, listed in
+[`src/data/licensed-versions.ts`](src/data/licensed-versions.ts). They never
+appear on the public server. There, a version Midvash does not have (ESV, NKJV)
+returns a clear error listing the versions in the same language, instead of the
+silent swap the public server does.
+
 ## Current catalog
 
 The MCP currently exposes the version catalog compiled in

@@ -88,6 +88,8 @@ export async function toolCacheKey(
     args,
     versions: ctx.allowedVersions,
     languages: ctx.allowedLanguages,
+    // Mesma chamada com `nvi` dá NVI no Connect e ONBV no MCP público.
+    licensed: ctx.licensed === true,
   });
   const hash = await sha256Hex(fingerprint);
 

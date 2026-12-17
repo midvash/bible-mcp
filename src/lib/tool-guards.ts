@@ -1,5 +1,7 @@
 import type { BookDefinition } from '../data/books';
+import { isLicensedVersion, versionsFor } from '../data/licensed-versions';
 import {
+  VERSION_ALIASES,
   VERSIONS,
   resolveVersionSlug,
   type VersionDefinition,
@@ -49,12 +51,18 @@ export function resolveVersion(
     return fail('Missing required parameter: version.');
   }
 
+  const raw = requested || ctx.allowedVersions?.[0] || FALLBACK_VERSION;
+
+  // No Connect, versão que o Midvash não tem (`esv`, `nkjv`…) é erro claro,
+  // com as do mesmo idioma: trocar em silêncio faz a IA citar a versão errada.
+  if (ctx.licensed && !isLicensedVersion(raw) && VERSION_ALIASES[raw]) {
+    return fail(unavailableMessage(ctx, raw, VERSION_ALIASES[raw]));
+  }
+
   // Versão com direitos (`esv`, `nvi`…) vira a livre do mesmo idioma, como na
   // API pública: o cabeçalho da resposta já mostra a versão que respondeu.
-  const slug = resolveVersionSlug(
-    requested || ctx.allowedVersions?.[0] || FALLBACK_VERSION,
-  );
-  const version = VERSIONS.find((v) => v.slug === slug);
+  const slug = ctx.licensed && isLicensedVersion(raw) ? raw : resolveVersionSlug(raw);
+  const version = versionsFor(ctx).find((v) => v.slug === slug);
   if (!version) {
     return fail(
       `Version "${slug}" not found. Call list_versions to see what is available.`,
@@ -76,6 +84,24 @@ export function resolveVersion(
   }
 
   return pass(version);
+}
+
+function unavailableMessage(
+  ctx: ConnectionContext,
+  requested: string,
+  replacement: string,
+): string {
+  const language = VERSIONS.find((v) => v.slug === replacement)?.language;
+  const sameLanguage = versionsFor(ctx)
+    .filter((v) => v.language === language)
+    .map((v) => `${v.shortName} (\`${v.slug}\`)`);
+  return [
+    `Version "${requested.toUpperCase()}" is not available on Midvash.`,
+    sameLanguage.length > 0
+      ? `Available in the same language: ${sameLanguage.join(', ')}.`
+      : 'Call list_versions to see what is available.',
+    'Tell the user which version you used instead.',
+  ].join('\n');
 }
 
 /** Resolve um livro a partir de nome, slug ou abreviação em qualquer locale. */

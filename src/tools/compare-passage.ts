@@ -1,4 +1,4 @@
-import { VERSIONS } from '../data/versions';
+import { versionsFor } from '../data/licensed-versions';
 import { isLanguageAllowed, type ConnectionContext } from '../lib/context';
 import { resolveVersion } from '../lib/tool-guards';
 import { attributionLine, bookNameForVersion } from '../lib/markdown';
@@ -33,7 +33,7 @@ function defaultVersionsForConnection(ctx: ConnectionContext): string[] {
   }
 
   if (ctx.allowedLanguages && ctx.allowedLanguages.length > 0) {
-    return VERSIONS.filter((v) => isLanguageAllowed(ctx, v.language))
+    return versionsFor(ctx).filter((v) => isLanguageAllowed(ctx, v.language))
       .slice(0, MAX_COMPARE_VERSIONS)
       .map((v) => v.slug);
   }

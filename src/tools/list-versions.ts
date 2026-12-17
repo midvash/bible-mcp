@@ -1,4 +1,5 @@
-import { VERSIONS, type VersionDefinition } from '../data/versions';
+import { versionsFor } from '../data/licensed-versions';
+import type { VersionDefinition } from '../data/versions';
 import { formatVersionList } from '../lib/markdown';
 import type { Tool } from '../mcp/types';
 
@@ -49,7 +50,7 @@ export const listVersionsTool: Tool = {
   },
 
   async handler(args, ctx) {
-    let filtered: VersionDefinition[] = VERSIONS;
+    let filtered: VersionDefinition[] = versionsFor(ctx);
 
     // Filtro do contexto da conexão (?v= na URL)
     if (ctx.allowedVersions && ctx.allowedVersions.length > 0) {

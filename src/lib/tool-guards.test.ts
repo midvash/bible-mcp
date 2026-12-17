@@ -48,6 +48,22 @@ describe('resolveVersion', () => {
     expect(nvi.ok && nvi.value.slug).toBe('onbv');
   });
 
+  it('on the Connect, reads the licensed version itself (NVI, NAA)', () => {
+    const nvi = resolveVersion(ctx({ licensed: true }), 'NVI');
+    expect(nvi.ok && nvi.value.slug).toBe('nvi');
+    const naa = resolveVersion(ctx({ licensed: true }), 'naa');
+    expect(naa.ok && naa.value.slug).toBe('naa');
+  });
+
+  it('on the Connect, a version Midvash lacks is a clear error, not a swap', () => {
+    const r = resolveVersion(ctx({ licensed: true }), 'esv');
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.message).toContain('"ESV" is not available on Midvash');
+      expect(r.message).toContain('BSB (`bsb`)');
+    }
+  });
+
   it('swaps a version that left in the connection filter too', () => {
     const r = resolveVersion(ctx({ allowedVersions: ['onbv'] }), 'nvi');
     expect(r.ok && r.value.slug).toBe('onbv');

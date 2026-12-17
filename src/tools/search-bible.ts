@@ -2,6 +2,7 @@ import { BOOKS, type BookDefinition } from '../data/books';
 import type { VersionDefinition } from '../data/versions';
 import { lookupBook } from '../lib/books-lookup';
 import type { ConnectionContext } from '../lib/context';
+import { isLicensedVersion } from '../data/licensed-versions';
 import { resolveVersion } from '../lib/tool-guards';
 import {
   bookNameForVersion,
@@ -259,11 +260,15 @@ export const searchBibleTool: Tool = {
     // ── Varredura: só quando o índice não está disponível ──────────────
     // Hebraico e árabe vão pelo índice: ele guarda o texto sem sinais de
     // vogal (ver `foldScripts`).
-    if (!ctx.env.SEARCH_DB) {
+    // Versão licenciada (só no Connect) não entra no índice: lê o livro.
+    const unindexed = isLicensedVersion(version.slug);
+    if (!ctx.env.SEARCH_DB || unindexed) {
       if (!book) {
         return textResult(
           [
-            'The search index is unavailable right now, so searching requires a **book** filter.',
+            unindexed
+              ? `${version.shortName} is read directly, without a search index, so searching it requires a **book** filter. To search the whole Bible, search a free version of the same language and then read the verses in ${version.shortName}.`
+              : 'The search index is unavailable right now, so searching requires a **book** filter.',
             '',
             'Retry with `book` set (ex.: `book: "Genesis"`).',
           ].join('\n'),
@@ -280,7 +285,7 @@ export const searchBibleTool: Tool = {
         executionCtx,
       );
       return searchResult(displayQuery, version, lines, [
-        `Scanned all ${chaptersRead} chapters of ${bookNameForVersion(book, version)} in ${version.shortName}. The ranked index was unavailable, and matches appear in canonical order.`,
+        `Scanned all ${chaptersRead} chapters of ${bookNameForVersion(book, version)} in ${version.shortName}. ${unindexed ? 'This version has no ranked index' : 'The ranked index was unavailable'}, and matches appear in canonical order.`,
       ], 'scan');
     }
 

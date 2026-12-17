@@ -38,6 +38,7 @@ export async function callInternalTool(
   const connectionCtx: ConnectionContext = {
     allowedVersions: null,
     allowedLanguages: null,
+    licensed: true,
     nanoId: 'connect',
     env,
   };

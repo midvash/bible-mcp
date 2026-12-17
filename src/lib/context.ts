@@ -10,6 +10,12 @@ export interface ConnectionContext {
   allowedVersions: string[] | null;
   /** Idiomas habilitados nesta conexão. null = todos os idiomas. */
   allowedLanguages: string[] | null;
+  /**
+   * Libera as versões com direitos de `LICENSED_VERSIONS`. Só o caminho
+   * interno (`BibleTools`, usado pelo Midvash Connect) liga isto; o
+   * mcp.midvash.com nunca.
+   */
+  licensed?: boolean;
   /** NanoID extraído da URL — apenas para observabilidade nos logs. */
   nanoId: string;
   env: Env;

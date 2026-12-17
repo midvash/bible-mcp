@@ -62,6 +62,13 @@ describe('toolCacheKey', () => {
     expect(open).not.toBe(narrow);
   });
 
+  it('separates the Connect from the public server (nvi is NVI only there)', async () => {
+    const args = { version: 'nvi', book: 'John', chapter: 3 };
+    const pub = await key('get_chapter', args, ctx());
+    const connect = await key('get_chapter', args, ctx({ licensed: true }));
+    expect(pub).not.toBe(connect);
+  });
+
   it('ignores the nanoId, which only labels logs', async () => {
     const a = await key('search_bible', { query: 'love' }, ctx({ nanoId: 'a' }));
     const b = await key('search_bible', { query: 'love' }, ctx({ nanoId: 'b' }));
