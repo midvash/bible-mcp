@@ -21,6 +21,9 @@ import { ROOT_NEGOTIATED_HEADERS, rootRedirectLocale } from './landing/locale-re
 import { localeFromPath, SUPPORTED_LOCALES, TRANSLATIONS, pathForLocale } from './landing/i18n';
 import { handleOAuth } from './oauth';
 
+// Porta interna do Midvash Connect (service binding). Ver src/internal.ts.
+export { BibleTools } from './entrypoint';
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',

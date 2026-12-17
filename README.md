@@ -122,6 +122,11 @@ ceiling. Tool responses are deterministic and public, so they are cached at the
 edge for 24 hours — a repeated call costs nothing and returns in a fraction of
 the time.
 
+Other Cloudflare Workers on the same account can also call the tools over a
+service binding to the `BibleTools` entrypoint ([`src/entrypoint.ts`](src/entrypoint.ts)):
+`listTools()` and `callTool(name, args)`. That path has no public route, so it
+skips the per-IP limit; the calling worker meters its own users.
+
 ## Current catalog
 
 The MCP currently exposes the version catalog compiled in
